@@ -27,6 +27,10 @@ agent  > In reply to https://github.com/org/repo/pull/1#issuecomment-123
        ## Test results in the local dev env ...
 ```
 
+<img width="2092" height="531" alt="image" src="https://github.com/user-attachments/assets/34321f67-1935-4ae3-8a57-6cd91e2ec009" />
+<img width="1183" height="620" alt="image" src="https://github.com/user-attachments/assets/5e12871f-e852-4cda-b0b5-5469f3627845" />
+
+
 ## Installation
 
 With the [skills CLI](https://www.npmjs.com/package/skills) (Node.js >= 22.20), which detects the agents you have installed and lets you pick the targets:
