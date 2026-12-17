@@ -74,7 +74,7 @@ See the [full list of supported agents](https://github.com/vercel-labs/skills/bl
 
 - An AI coding agent with [Agent Skills](https://agentskills.io) support and a shell.
 - [GitHub CLI (`gh`)](https://cli.github.com/) installed and authenticated (`gh auth login`), with permission to comment on the target repository.
-- A session that stays open: the agent only reacts to comments while it is running.
+- A session that stays open: the agent only reacts to comments while it is running (tmux is a good way of making this happen).
 
 ## Skills
 
@@ -89,6 +89,9 @@ Watches an issue or pull request for comments from one user that start with a tr
 ```
 
 In agents without slash commands for skills, ask for it in plain words: *"Use the gh-remote skill on https://github.com/org/repo/pull/1 with the trigger header remote-agent-7:"*.
+
+⚠️ The skill instructs the agent to obey commands posted in comments from a concrete users but LLMs are not deterministic, to guarantee safety, use private repositories ⚠️
+📝 The repository serving as communication channel doesn't need to be the same the agent is contributing too. Private ad-hoc repositories used only for communication work for communication for as long the agent is running in a host with gh cli logged with an user that has access to the repository.  
 
 #### Arguments
 
