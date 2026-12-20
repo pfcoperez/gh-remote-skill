@@ -17,7 +17,7 @@ Goal: let a user drive this agent session remotely by writing comments on a GitH
 
 - `issue-url|pr-url`: URL of the GitHub issue or pull request whose comments are used to control the agent.
 - `trigger-header`: The header that triggers the agent's action in the comments, e.g. `skynet:` or `"Agent do:"` (quote it when it has spaces).
-- `interval`: [Optional, default: 1m] How often to check the issue or pull request for new comments (e.g. `30s`, `1m`, `5m`). Shorter intervals give faster responses at the cost of more frequent agent prompts and their token usage.
+- `interval`: [Optional, default: 1m] How often to check the issue or pull request for new comments (e.g. `30s`, `1m`, `5m`). Shorter intervals give faster responses at the cost of more GitHub API requests; they do not use more tokens.
 - `gh-user-handle`: [Optional, default: the user authenticated in `gh`] GitHub handle of the user whose comments are treated as instructions. Comments from anyone else are ignored.
 
 ## Setup
@@ -33,14 +33,28 @@ When invoked:
 
 ## Periodic check
 
-Run the steps in "On each check" every `interval`, until stopped. Use whatever this agent offers:
+Wait in the shell, so that a check that finds nothing costs no prompt. Do not use a recurring-prompt facility (e.g. `/loop` in Claude Code) for this: it spends a prompt on every check and grows the context even when nothing is pending.
 
-- If the agent has a recurring-prompt or scheduling facility (e.g. `/loop <interval> <prompt>` in Claude Code), use it. The prompt must be self-contained, because it is all the agent sees on each run. For example: `Follow the "On each check" steps of the gh-remote skill for <url>, trigger header "<header>", user <HANDLE>, started at <START>`.
-- Otherwise, wait in the shell so that idle time costs no prompts: run a command that repeats the query below, sleeping `interval` between attempts, and returns as soon as the query prints something. If the command hits the agent's command time limit, run it again. After handling the instructions, go back to waiting.
+`scripts/gh-remote-wait.sh`, in this skill's directory, repeats the query in "On each check" every `interval` and returns as soon as it finds pending instructions:
+
+```bash
+scripts/gh-remote-wait.sh <url> <header> <START> <interval> <HANDLE> <max-wait>
+```
+
+- Exit code 0: it printed the pending instructions, one JSON object (`id`, `html_url`, `body`) per line. Handle them as in step 3 of "On each check", then run the script again with the same arguments.
+- Exit code 2: `max-wait` seconds passed with nothing pending. Run it again, without commenting or reporting anything.
+- Exit code 1: the arguments or the GitHub API failed; the reason is on stderr. Tell the user in the session.
+
+How to run it depends on the agent:
+
+- If the agent can run a command in the background and be woken when it exits (e.g. `run_in_background` in Claude Code), do that with `max-wait` 0, which waits forever. Idle time then costs nothing and the session stays free for the user.
+- Otherwise run it in the foreground with a `max-wait` below the agent's command time limit (the default is 240 seconds).
+
+If the script cannot be used (no bash), run the query below by hand in a shell loop with the same behavior.
 
 ## On each check
 
-1. List the pending instructions:
+1. List the pending instructions. `scripts/gh-remote-wait.sh` runs this query:
 
    ```bash
    gh api --paginate "repos/OWNER/REPO/issues/NUMBER/comments?since=START&per_page=100" --jq '
@@ -91,7 +105,7 @@ Run the steps in "On each check" every `interval`, until stopped. Use whatever t
 
 ## Stopping
 
-Stop checking when the user asks for it in the session, or when an instruction asks for it (e.g. `skynet: stop`). In the second case, cancel the periodic check and confirm in a response.
+Stop checking when the user asks for it in the session, or when an instruction asks for it (e.g. `skynet: stop`). Stop the waiting script if it is running and do not start it again. In the second case, confirm in a response.
 
 ## Safety
 
