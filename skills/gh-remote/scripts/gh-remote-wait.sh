@@ -12,7 +12,7 @@ usage() {
   cat <<EOF
 Usage: $(basename "$0") <issue-url|pr-url> <trigger-header> [start] [interval] [gh-user-handle] [max-wait]
   issue-url|pr-url  https://github.com/OWNER/REPO/issues/N or .../pull/N
-  trigger-header    Prefix that marks a comment as an instruction, e.g. "skynet:"
+  trigger-header    Prefix that marks a comment as an instruction, e.g. "agent:". "" or "*" for any comment
   start             Ignore comments created before this UTC ISO 8601 time
                     (default: now)
   interval          Time between checks, e.g. 30s, 1m, 5m (default: 1m)
@@ -39,10 +39,14 @@ if [[ ! "$url" =~ ^https://github\.com/([^/]+)/([^/]+)/(issues|pull)/([0-9]+)/?(
 fi
 owner=${BASH_REMATCH[1]} repo=${BASH_REMATCH[2]} number=${BASH_REMATCH[4]}
 
-if [[ -z "$GH_REMOTE_HEADER" || ! "$GH_REMOTE_START" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ||
+if [[ ! "$GH_REMOTE_START" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ||
   ! "$interval" =~ ^[0-9]+[smh]?$ || ! "$max_wait" =~ ^[0-9]+$ ]]; then
   usage >&2
   exit 1
+fi
+
+if [[ $GH_REMOTE_HEADER == '*' ]]; then
+  export GH_REMOTE_HEADER=""
 fi
 
 [[ -z "$GH_REMOTE_HANDLE" ]] && GH_REMOTE_HANDLE=$(gh api user --jq .login)
