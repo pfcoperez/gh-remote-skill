@@ -72,7 +72,7 @@ See the [full list of supported agents](https://github.com/vercel-labs/skills/bl
 
 ## Prerequisites
 
-- An AI coding agent with [Agent Skills](https://agentskills.io) support and a shell.
+- An AI coding agent with [Agent Skills](https://agentskills.io) support and a shell (`bash`, for the bundled wait script).
 - [GitHub CLI (`gh`)](https://cli.github.com/) installed and authenticated (`gh auth login`), with permission to comment on the target repository.
 - A session that stays open: the agent only reacts to comments while it is running (tmux is a good way of making this happen).
 
@@ -99,7 +99,7 @@ In agents without slash commands for skills, ask for it in plain words: *"Use th
 |---|---|---|
 | **Issue or PR URL** | Required | The thread whose comments control the agent |
 | **Trigger header** | Required | Text a comment must start with to be run, e.g. `remote-agent-7:` (quote it if it has spaces) |
-| **Interval** | `1m` | How often to check for new comments. Shorter is more responsive and uses more tokens |
+| **Interval** | `1m` | How often to check for new comments. Shorter is more responsive and makes more GitHub API requests |
 | **GitHub user handle** | The user authenticated in `gh` | The only user whose comments are run |
 
 #### Examples
@@ -122,7 +122,7 @@ remote-agent-7: Rebase this branch on main and summarize the conflicts you had t
 - **Acknowledgement**: the agent reacts with 👀 as soon as it takes an instruction, which also guarantees it runs only once.
 - **Responses**: results are posted as comments. Each one starts with a link to the previous comment about the same instruction, so the first response points at your comment and later ones chain back to it. Every response mentions you, so GitHub notifies you when it arrives.
 - **Stopping**: comment `<trigger-header> stop`, or stop it from the session.
-- **Checking**: agents with a recurring-prompt feature (such as `/loop` in Claude Code) use it; the rest wait in the shell between checks, so idle time uses no tokens.
+- **Checking**: the agent waits in the shell with `scripts/gh-remote-wait.sh`, which polls the thread and returns only when an instruction is pending, so idle time uses no tokens.
 
 #### Security
 
