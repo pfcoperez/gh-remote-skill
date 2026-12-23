@@ -76,9 +76,7 @@ See the [full list of supported agents](https://github.com/vercel-labs/skills/bl
 - [GitHub CLI (`gh`)](https://cli.github.com/) installed and authenticated (`gh auth login`), with permission to comment on the target repository.
 - A session that stays open: the agent only reacts to comments while it is running (tmux is a good way of making this happen).
 
-## Skills
-
-### gh-remote
+## Skill
 
 Watches an issue or pull request for comments from one user that start with a trigger header, runs the rest of each comment as a prompt in the current session, and replies with the results on the same thread.
 
